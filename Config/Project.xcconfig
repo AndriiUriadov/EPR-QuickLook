@@ -1,0 +1,15 @@
+// Build settings shared by all targets.
+//
+// The signing team is personal, so it lives in Config/Local.xcconfig, which is not
+// part of the repository. Create it with one line:
+//     DEVELOPMENT_TEAM = <your team ID>
+// or pick the team in Xcode under Signing & Capabilities.
+
+BUNDLE_ID_PREFIX = com.uriadov
+
+MACOSX_DEPLOYMENT_TARGET = 14.0
+ARCHS = arm64
+SWIFT_VERSION = 6.0
+CODE_SIGN_STYLE = Automatic
+
+#include? "Local.xcconfig"

@@ -177,19 +177,22 @@ private struct ParametersOnlyView: View {
 }
 
 /// Parameters in one grid of four columns, so that the labels of both halves line up:
-/// the title on top, microwave, modulation and field on the left, signal recording
-/// and date on the right, sample and comment at the bottom. When the two columns do not
-/// fit the width, the same rows are shown in one column.
+/// the title on top, microwave and modulation on the left, signal recording and date
+/// on the right, field sweep, sample and comment at the bottom. When the two columns do
+/// not fit the width, the same rows are shown in one column.
+///
+/// A missing cell is an unsized clear view, never an empty `Text`: in the Quick Look
+/// window an empty text in a baseline-aligned row moved that row half a line up.
 private struct ParametersTable: View {
     typealias Field = MeasurementParameters.Field
     typealias Row = MeasurementParameters.Row
 
     let parameters: MeasurementParameters
 
-    private static let left: [Field] = [.frequency, .power, .modulationAmplitude, .modulationFrequency, .sweep]
+    private static let left: [Field] = [.frequency, .power, .modulationAmplitude, .modulationFrequency]
     private static let right: [Field] = [.receiverGain, .timeConstant, .conversionTime, .scans, .dateTime]
     private static let top: [Field] = [.title]
-    private static let bottom: [Field] = [.sample, .comment]
+    private static let bottom: [Field] = [.sweep, .sample, .comment]
     private static let rowSpacing: CGFloat = 6
 
     var body: some View {
@@ -216,7 +219,7 @@ private struct ParametersTable: View {
                 GridRow {
                     label(leftRow)
                     value(leftRow)
-                    label(rightRow).padding(.leading, 28)
+                    label(rightRow, leadingInset: 28)
                     value(rightRow)
                 }
             }
@@ -241,23 +244,39 @@ private struct ParametersTable: View {
     }
 
     /// A label on one line, aligned to the right of its column.
-    private func label(_ row: Row?) -> some View {
-        Text(row?.label ?? "")
-            .foregroundStyle(.secondary)
-            .lineLimit(1)
-            .fixedSize()
-            .gridColumnAlignment(.trailing)
+    @ViewBuilder
+    private func label(_ row: Row?, leadingInset: CGFloat = 0) -> some View {
+        if let row {
+            Text(row.label)
+                .foregroundStyle(.secondary)
+                .lineLimit(1)
+                .fixedSize()
+                .padding(.leading, leadingInset)
+                .gridColumnAlignment(.trailing)
+        } else {
+            emptyCell
+        }
     }
 
     /// A short value on one line.
+    @ViewBuilder
     private func value(_ row: Row?) -> some View {
-        Text(row?.value ?? "")
-            .lineLimit(1)
-            .fixedSize()
-            .textSelection(.enabled)
+        if let row {
+            Text(row.value)
+                .lineLimit(1)
+                .fixedSize()
+                .textSelection(.enabled)
+        } else {
+            emptyCell
+        }
     }
 
-    /// Title, sample and comment may be long, so they wrap.
+    /// Takes no space and plays no part in the row height or baseline.
+    private var emptyCell: some View {
+        Color.clear.gridCellUnsizedAxes([.horizontal, .vertical])
+    }
+
+    /// Title, field sweep, sample and comment may be long, so they span the table and wrap.
     private func wideValue(_ row: Row) -> some View {
         Text(row.value)
             .fixedSize(horizontal: false, vertical: true)

@@ -92,7 +92,12 @@ private struct SpectrumChart: View {
         .chartYScale(domain: intensityDomain)
         .chartYAxis { AxisMarks(position: .leading) }
         .chartXAxisLabel(fieldLabel, position: .bottom, alignment: .center)
-        .chartYAxisLabel(intensityLabel, position: .leading, alignment: .center)
+        .chartYAxisLabel(position: .leading, alignment: .center) {
+            // Swift Charts turns a leading label to read top to bottom;
+            // in scientific plots the y label reads bottom to top.
+            Text(intensityLabel)
+                .rotationEffect(.degrees(180))
+        }
         .frame(minHeight: 280)
     }
 

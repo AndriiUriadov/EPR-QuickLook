@@ -42,7 +42,10 @@ private struct FullPreview: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
             SpectrumChart(spectrum: spectrum, language: language)
+            // The table keeps its full height in any window; the plot takes what is left.
             ParametersTable(parameters: spectrum.parameters)
+                .fixedSize(horizontal: false, vertical: true)
+                .layoutPriority(1)
         }
         .padding(20)
     }
@@ -102,7 +105,7 @@ private struct SpectrumChart: View {
             Text(intensityLabel)
                 .rotationEffect(.degrees(180))
         }
-        .frame(minHeight: 280)
+        .frame(minHeight: 140)
     }
 
     private var fieldLabel: String {
@@ -175,7 +178,8 @@ private struct ParametersOnlyView: View {
 
 /// Parameters in one grid of four columns, so that the labels of both halves line up:
 /// the title on top, microwave, modulation and field on the left, signal recording
-/// and date on the right, sample and comment at the bottom.
+/// and date on the right, sample and comment at the bottom. When the two columns do not
+/// fit the width, the same rows are shown in one column.
 private struct ParametersTable: View {
     typealias Field = MeasurementParameters.Field
     typealias Row = MeasurementParameters.Row
@@ -184,18 +188,26 @@ private struct ParametersTable: View {
 
     private static let left: [Field] = [.frequency, .power, .modulationAmplitude, .modulationFrequency, .sweep]
     private static let right: [Field] = [.receiverGain, .timeConstant, .conversionTime, .scans, .dateTime]
-    private static let fullWidthTop: [Field] = [.title]
-    private static let fullWidthBottom: [Field] = [.sample, .comment]
+    private static let top: [Field] = [.title]
+    private static let bottom: [Field] = [.sample, .comment]
+    private static let rowSpacing: CGFloat = 6
 
     var body: some View {
+        ViewThatFits(in: .horizontal) {
+            twoColumns
+            oneColumn
+        }
+        .font(.system(size: 13))
+    }
+
+    private var twoColumns: some View {
         let left = parameters.rows(Self.left)
         let right = parameters.rows(Self.right)
-
-        Grid(alignment: .leadingFirstTextBaseline, horizontalSpacing: 10, verticalSpacing: 5) {
-            ForEach(parameters.rows(Self.fullWidthTop)) { row in
+        return Grid(alignment: .leadingFirstTextBaseline, horizontalSpacing: 10, verticalSpacing: Self.rowSpacing) {
+            ForEach(parameters.rows(Self.top)) { row in
                 GridRow {
                     label(row)
-                    value(row).gridCellColumns(3)
+                    wideValue(row).gridCellColumns(3)
                 }
             }
             ForEach(0..<max(left.count, right.count), id: \.self) { index in
@@ -203,29 +215,52 @@ private struct ParametersTable: View {
                 let rightRow = index < right.count ? right[index] : nil
                 GridRow {
                     label(leftRow)
-                    value(leftRow).fixedSize()
+                    value(leftRow)
                     label(rightRow).padding(.leading, 28)
-                    value(rightRow).fixedSize()
+                    value(rightRow)
                 }
             }
-            ForEach(parameters.rows(Self.fullWidthBottom)) { row in
+            ForEach(parameters.rows(Self.bottom)) { row in
                 GridRow {
                     label(row)
-                    value(row).gridCellColumns(3)
+                    wideValue(row).gridCellColumns(3)
                 }
             }
         }
-        .font(.system(size: 13))
     }
 
+    private var oneColumn: some View {
+        Grid(alignment: .leadingFirstTextBaseline, horizontalSpacing: 10, verticalSpacing: Self.rowSpacing) {
+            ForEach(parameters.rows(Self.top + Self.left + Self.right + Self.bottom)) { row in
+                GridRow {
+                    label(row)
+                    wideValue(row)
+                }
+            }
+        }
+    }
+
+    /// A label on one line, aligned to the right of its column.
     private func label(_ row: Row?) -> some View {
         Text(row?.label ?? "")
             .foregroundStyle(.secondary)
+            .lineLimit(1)
+            .fixedSize()
             .gridColumnAlignment(.trailing)
     }
 
+    /// A short value on one line.
     private func value(_ row: Row?) -> some View {
         Text(row?.value ?? "")
+            .lineLimit(1)
+            .fixedSize()
+            .textSelection(.enabled)
+    }
+
+    /// Title, sample and comment may be long, so they wrap.
+    private func wideValue(_ row: Row) -> some View {
+        Text(row.value)
+            .fixedSize(horizontal: false, vertical: true)
             .textSelection(.enabled)
     }
 }

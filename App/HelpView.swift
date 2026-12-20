@@ -76,6 +76,22 @@ struct HelpView: View {
                 )
             )
 
+            section(
+                t("Обмеження", "Limitations"),
+                t(
+                    "У папках Документи, Робочий стіл і Завантаження macOS не дає розширенню мініатюр "
+                        + "прочитати другий файл пари, тому мініатюра .DSC там показує звичайну іконку. "
+                        + "Мініатюри .DTA і вікно перегляду працюють. В інших папках домашньої папки, "
+                        + "зокрема в iCloud Drive, цього обмеження немає. На зовнішніх дисках другий файл пари "
+                        + "недоступний ні мініатюрам, ні перегляду.",
+                    "In Documents, Desktop and Downloads, macOS does not let the thumbnail extension "
+                        + "read the other file of a pair, so a .DSC there shows a generic icon. "
+                        + ".DTA thumbnails and the preview window work. Elsewhere in the home folder, "
+                        + "including iCloud Drive, there is no such limitation. On external drives the other "
+                        + "file of a pair is available neither to thumbnails nor to the preview."
+                )
+            )
+
             Text(verbatim: t(
                 "Цей застосунок достатньо запустити один раз після встановлення; далі його можна закрити.",
                 "It is enough to open this app once after installation; you can close it afterwards."

@@ -76,6 +76,7 @@ Supported data: one-dimensional, real-valued BES3T datasets with a linear field 
 
 - After rebuilding, run `qlmanage -r` and `qlmanage -r cache` so that Quick Look and Finder drop the old previews and thumbnails.
 - The extensions are sandboxed with read-only access to the home folder, which lets them open the other file of a BES3T pair. Files outside the home folder (for example, on external drives) are shown in the reduced mode.
+- In Documents, Desktop and Downloads, macOS does not let the thumbnail extension read the other file of a pair: these folders are protected, and Quick Look thumbnail extensions cannot ask for access. A `.DSC` there shows a generic icon; `.DTA` thumbnails and all previews work.
 
 ## Project layout
 

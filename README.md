@@ -4,6 +4,10 @@ Quick Look extensions for macOS that preview electron paramagnetic resonance (EP
 
 Select a spectrum file in Finder and press Space to see the spectrum and the main acquisition parameters, without starting any processing software. In the Icons view, Finder shows a miniature of the spectrum instead of a generic file icon.
 
+![Quick Look preview of an EPR spectrum: plot with field and intensity axes and a table of acquisition parameters](Screenshots/preview-en.png)
+
+*Preview of a synthetic spectrum in English.*
+
 ## Features
 
 - Preview of `.DTA` and `.DSC` files: spectrum plot with the magnetic field and intensity axes, and the acquisition parameters (title, date, microwave frequency and power, modulation amplitude, number of scans, field sweep, sample, comment).

@@ -4,3 +4,6 @@
 /* File type names shown by Finder; the keys are the UTTypeDescription values in Info.plist. */
 "Bruker BES3T spectrum descriptor" = "Bruker BES3T spectrum descriptor";
 "Bruker BES3T spectrum data" = "Bruker BES3T spectrum data";
+
+/* Copyright notice, shown in the About window. */
+"NSHumanReadableCopyright" = "© 2026 A. V. Uriadov, D. V. Savchenko\nDistributed under the MIT License.";

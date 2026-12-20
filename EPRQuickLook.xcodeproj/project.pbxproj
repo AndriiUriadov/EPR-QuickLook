@@ -392,7 +392,7 @@
 				INFOPLIST_FILE = App/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = "EPR QuickLook";
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
-				INFOPLIST_KEY_NSHumanReadableCopyright = "© 2026 Andrii Uriadov";
+				INFOPLIST_KEY_NSHumanReadableCopyright = "© 2026 A. V. Uriadov, D. V. Savchenko. Distributed under the MIT License.";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/../Frameworks",
@@ -414,7 +414,7 @@
 				INFOPLIST_FILE = App/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = "EPR QuickLook";
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
-				INFOPLIST_KEY_NSHumanReadableCopyright = "© 2026 Andrii Uriadov";
+				INFOPLIST_KEY_NSHumanReadableCopyright = "© 2026 A. V. Uriadov, D. V. Savchenko. Distributed under the MIT License.";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/../Frameworks",
@@ -434,7 +434,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = PreviewExtension/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = "EPR Spectrum Preview";
-				INFOPLIST_KEY_NSHumanReadableCopyright = "© 2026 Andrii Uriadov";
+				INFOPLIST_KEY_NSHumanReadableCopyright = "© 2026 A. V. Uriadov, D. V. Savchenko. Distributed under the MIT License.";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/../Frameworks",
@@ -456,7 +456,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = PreviewExtension/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = "EPR Spectrum Preview";
-				INFOPLIST_KEY_NSHumanReadableCopyright = "© 2026 Andrii Uriadov";
+				INFOPLIST_KEY_NSHumanReadableCopyright = "© 2026 A. V. Uriadov, D. V. Savchenko. Distributed under the MIT License.";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/../Frameworks",
@@ -478,7 +478,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = ThumbnailExtension/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = "EPR Spectrum Thumbnails";
-				INFOPLIST_KEY_NSHumanReadableCopyright = "© 2026 Andrii Uriadov";
+				INFOPLIST_KEY_NSHumanReadableCopyright = "© 2026 A. V. Uriadov, D. V. Savchenko. Distributed under the MIT License.";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/../Frameworks",
@@ -500,7 +500,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = ThumbnailExtension/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = "EPR Spectrum Thumbnails";
-				INFOPLIST_KEY_NSHumanReadableCopyright = "© 2026 Andrii Uriadov";
+				INFOPLIST_KEY_NSHumanReadableCopyright = "© 2026 A. V. Uriadov, D. V. Savchenko. Distributed under the MIT License.";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/../Frameworks",

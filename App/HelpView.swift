@@ -5,6 +5,9 @@ import SwiftUI
 struct HelpView: View {
     private let language = Language.preferred
 
+    /// The localized copyright notice from InfoPlist.strings, so the text lives in one place.
+    var copyright: String? = Bundle.main.object(forInfoDictionaryKey: "NSHumanReadableCopyright") as? String
+
     private var version: String {
         Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? ""
     }
@@ -79,6 +82,14 @@ struct HelpView: View {
             ))
             .font(.callout)
             .foregroundStyle(.secondary)
+
+            if let copyright, !copyright.isEmpty {
+                Divider()
+                Text(verbatim: copyright)
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
         }
         .padding(28)
         .frame(width: 520, alignment: .leading)

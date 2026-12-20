@@ -1,2 +1,5 @@
 /* Extension name in System Settings. */
 "CFBundleDisplayName" = "Мініатюри спектрів ЕПР";
+
+/* Copyright notice, shown in the About window. */
+"NSHumanReadableCopyright" = "© 2026 А. В. Урядов, Д. В. Савченко\nПоширюється за ліцензією MIT.";

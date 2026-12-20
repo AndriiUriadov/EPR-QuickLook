@@ -99,4 +99,5 @@ EPR_SPECTRA_DIR=/path/to/spectra swift test --filter RealDataTests
 
 ## License
 
-[MIT](LICENSE) © 2026 Andrii Uriadov
+© 2026 A. V. Uriadov, D. V. Savchenko  
+Distributed under the [MIT License](LICENSE).

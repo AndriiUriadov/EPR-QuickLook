@@ -34,6 +34,10 @@ final class RealDataTests: XCTestCase {
                 failures.append("\(relative(url, to: root)): not in full mode")
                 continue
             }
+            if let date = spectrum.parameters.value(.dateTime),
+               date.range(of: #"^\d{2}\.\d{2}\.\d{4} \d{2}:\d{2}:\d{2}$"#, options: .regularExpression) == nil {
+                failures.append("\(relative(url, to: root)): date not converted (\(date))")
+            }
             if spectrum.intensity.count != spectrum.axis.count {
                 failures.append("\(relative(url, to: root)): point count differs from the axis")
             }

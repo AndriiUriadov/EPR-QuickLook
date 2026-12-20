@@ -78,12 +78,64 @@ final class FormattingTests: XCTestCase {
         let rows = MeasurementParameters(descriptor: descriptor).rows
         XCTAssertEqual(rows.map(\.label), [
             "Назва", "Дата і час", "Частота НВЧ ν", "Потужність НВЧ P",
-            "Амплітуда модуляції", "Кількість накопичень", "Розгортка поля",
+            "Амплітуда модуляції", "Частота модуляції", "Підсилення приймача",
+            "Час перетворення", "Кількість накопичень", "Розгортка поля",
         ])
         XCTAssertEqual(rows.map(\.value), [
-            "Synthetic test line", "01/02/25 10:20:30", "9,500000 ГГц", "2 мВт",
-            "5 Гс", "4", "від 3000 до 3400 Гс, 5 точок",
+            "Synthetic test line", "02.01.2025 10:20:30", "9,500000 ГГц", "2 мВт",
+            "5 Гс", "50 кГц", "30 дБ", "40,96 мс", "4", "від 3000 до 3400 Гс, 5 точок",
         ])
+    }
+
+    func testRowsForFieldsKeepTheRequestedOrder() throws {
+        let descriptor = try BES3TDescriptor(text: Fixture.descriptorText())
+        let parameters = MeasurementParameters(descriptor: descriptor)
+        let picked = parameters.rows([.scans, .sample, .frequency, .dateTime])
+        XCTAssertEqual(picked.map(\.field), [.scans, .frequency, .dateTime])
+        XCTAssertEqual(parameters.value(.receiverGain), "30 дБ")
+        XCTAssertNil(parameters.value(.sample))
+    }
+
+    // MARK: - Date
+
+    func testBrukerDateIsMonthDayYear() {
+        XCTAssertEqual(MeasurementParameters.ukrainianDate(fromBruker: "07/09/19"), "09.07.2019")
+        XCTAssertEqual(MeasurementParameters.ukrainianDate(fromBruker: "03/27/21"), "27.03.2021")
+        XCTAssertEqual(MeasurementParameters.ukrainianDate(fromBruker: "12/31/2025"), "31.12.2025")
+        XCTAssertEqual(MeasurementParameters.ukrainianDate(fromBruker: "02/29/24"), "29.02.2024")
+    }
+
+    func testUnreadableDatesAreRejected() {
+        for text in ["27/03/21", "02/30/25", "13/01/25", "1/2", "aa/bb/cc", "01/02/123", "", "01//25"] {
+            XCTAssertNil(MeasurementParameters.ukrainianDate(fromBruker: text), text)
+        }
+    }
+
+    func testDateTimeRow() throws {
+        XCTAssertEqual(MeasurementParameters.dateTime(date: "07/09/19", time: "08:15:30"), "09.07.2019 08:15:30")
+        XCTAssertEqual(MeasurementParameters.dateTime(date: "07/09/19", time: nil), "09.07.2019")
+        XCTAssertEqual(MeasurementParameters.dateTime(date: nil, time: "08:15:30"), "08:15:30")
+        XCTAssertEqual(MeasurementParameters.dateTime(date: "yesterday", time: "08:15:30"), "yesterday 08:15:30")
+        XCTAssertNil(MeasurementParameters.dateTime(date: nil, time: nil))
+    }
+
+    // MARK: - Receiver
+
+    func testTimeConstantShownOnlyWhenUsed() throws {
+        XCTAssertNil(try parameters()["Стала часу"], "RCTC = 0 means the filter was not used")
+        XCTAssertEqual(try parameters(["RCTC": "0.01024"])["Стала часу"], "10,24 мс")
+        XCTAssertEqual(try parameters(["RCTC": "1.28"])["Стала часу"], "1280 мс")
+        XCTAssertEqual(try parameters(["RCTC": "auto"])["Стала часу"], "auto")
+        XCTAssertNil(try parameters(["RCTC": nil])["Стала часу"])
+    }
+
+    func testReceiverAndModulationFormatting() throws {
+        let values = try parameters(["RCAG": "45", "SPTP": "0.08", "B0MF": "12500"])
+        XCTAssertEqual(values["Підсилення приймача"], "45 дБ")
+        XCTAssertEqual(values["Час перетворення"], "80 мс")
+        XCTAssertEqual(values["Частота модуляції"], "12,5 кГц")
+        XCTAssertEqual(try parameters(["SPTP": "0.0335"])["Час перетворення"], "33,5 мс")
+        XCTAssertEqual(try parameters(["RCAG": "high"])["Підсилення приймача"], "high")
     }
 
     func testPowerAndFrequencyFormatting() throws {
@@ -110,7 +162,7 @@ final class FormattingTests: XCTestCase {
         XCTAssertNil(values["Кількість накопичень"])
         XCTAssertNil(values["Зразок"])
         XCTAssertNil(values["Коментар"])
-        XCTAssertEqual(values["Дата і час"], "01/02/25")
+        XCTAssertEqual(values["Дата і час"], "02.01.2025")
     }
 
     func testSampleAndCommentShownWhenPresent() throws {

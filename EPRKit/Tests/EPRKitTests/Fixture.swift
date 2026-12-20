@@ -35,6 +35,10 @@ enum Fixture {
         ("MWPW", "0.002"),
         ("AVGS", "4"),
         ("B0MA", "0.0005"),
+        ("B0MF", "50000"),
+        ("RCAG", "30"),
+        ("RCTC", "0"),
+        ("SPTP", "0.04096"),
     ]
 
     /// Text of a `.DSC` file.

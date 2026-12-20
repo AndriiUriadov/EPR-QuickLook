@@ -71,14 +71,22 @@ private struct SpectrumChart: View {
     }
 
     var body: some View {
-        Chart(points) { point in
-            LineMark(
-                x: .value("B", point.field),
-                y: .value("Інтенсивність", point.intensity)
-            )
-            .interpolationMethod(.linear)
-            .lineStyle(StrokeStyle(lineWidth: PreviewStyle.lineWidth))
-            .foregroundStyle(PreviewStyle.line)
+        Chart {
+            // The zero line marks where a first-derivative spectrum crosses the axis.
+            if intensityDomain.contains(0) {
+                RuleMark(y: .value("Нуль", 0))
+                    .lineStyle(StrokeStyle(lineWidth: 0.8))
+                    .foregroundStyle(Color.secondary)
+            }
+            ForEach(points) { point in
+                LineMark(
+                    x: .value("B", point.field),
+                    y: .value("Інтенсивність", point.intensity)
+                )
+                .interpolationMethod(.linear)
+                .lineStyle(StrokeStyle(lineWidth: PreviewStyle.lineWidth))
+                .foregroundStyle(PreviewStyle.line)
+            }
         }
         .chartXScale(domain: fieldDomain)
         .chartYScale(domain: intensityDomain)
@@ -150,22 +158,60 @@ private struct ParametersOnlyView: View {
     }
 }
 
+/// Parameters in one grid of four columns, so that the labels of both halves line up:
+/// the title on top, microwave, modulation and field on the left, signal recording
+/// and date on the right, sample and comment at the bottom.
 private struct ParametersTable: View {
+    typealias Field = MeasurementParameters.Field
+    typealias Row = MeasurementParameters.Row
+
     let parameters: MeasurementParameters
 
+    private static let left: [Field] = [.frequency, .power, .modulationAmplitude, .modulationFrequency, .sweep]
+    private static let right: [Field] = [.receiverGain, .timeConstant, .conversionTime, .scans, .dateTime]
+    private static let fullWidthTop: [Field] = [.title]
+    private static let fullWidthBottom: [Field] = [.sample, .comment]
+
     var body: some View {
-        Grid(alignment: .leadingFirstTextBaseline, horizontalSpacing: 16, verticalSpacing: 5) {
-            ForEach(parameters.rows) { row in
+        let left = parameters.rows(Self.left)
+        let right = parameters.rows(Self.right)
+
+        Grid(alignment: .leadingFirstTextBaseline, horizontalSpacing: 10, verticalSpacing: 5) {
+            ForEach(parameters.rows(Self.fullWidthTop)) { row in
                 GridRow {
-                    Text(row.label)
-                        .foregroundStyle(.secondary)
-                        .gridColumnAlignment(.trailing)
-                    Text(row.value)
-                        .textSelection(.enabled)
+                    label(row)
+                    value(row).gridCellColumns(3)
+                }
+            }
+            ForEach(0..<max(left.count, right.count), id: \.self) { index in
+                let leftRow = index < left.count ? left[index] : nil
+                let rightRow = index < right.count ? right[index] : nil
+                GridRow {
+                    label(leftRow)
+                    value(leftRow).fixedSize()
+                    label(rightRow).padding(.leading, 28)
+                    value(rightRow).fixedSize()
+                }
+            }
+            ForEach(parameters.rows(Self.fullWidthBottom)) { row in
+                GridRow {
+                    label(row)
+                    value(row).gridCellColumns(3)
                 }
             }
         }
         .font(.system(size: 13))
+    }
+
+    private func label(_ row: Row?) -> some View {
+        Text(row?.label ?? "")
+            .foregroundStyle(.secondary)
+            .gridColumnAlignment(.trailing)
+    }
+
+    private func value(_ row: Row?) -> some View {
+        Text(row?.value ?? "")
+            .textSelection(.enabled)
     }
 }
 

@@ -2,7 +2,7 @@ import Foundation
 
 /// Errors raised while reading Bruker BES3T files.
 ///
-/// `message` is shown to the user as is, so it is written in Ukrainian.
+/// `message(in:)` is shown to the user as is, in Ukrainian or English.
 public enum EPRError: Error, Equatable, Sendable {
     /// The file exists in the request but its contents could not be read.
     case unreadableFile
@@ -39,55 +39,81 @@ public enum EPRError: Error, Equatable, Sendable {
 }
 
 extension EPRError: LocalizedError {
-    public var errorDescription: String? { message }
+    public var errorDescription: String? { message() }
 
-    /// User-facing description in Ukrainian.
-    public var message: String {
+    /// User-facing description in the interface language.
+    public func message(in language: Language = .preferred) -> String {
+        let t = language.text
         switch self {
         case .unreadableFile:
-            return "Не вдалося прочитати файл."
+            return t("Не вдалося прочитати файл.", "The file could not be read.")
         case .emptyFile:
-            return "Файл порожній."
+            return t("Файл порожній.", "The file is empty.")
         case .unsupportedFileType(let ext):
             return ext.isEmpty
-                ? "Непідтримуваний тип файлу."
-                : "Непідтримуваний тип файлу: .\(ext)."
+                ? t("Непідтримуваний тип файлу.", "Unsupported file type.")
+                : t("Непідтримуваний тип файлу: .\(ext).", "Unsupported file type: .\(ext).")
         case .notADescriptor:
-            return "Файл не розпізнано як опис спектра BES3T."
+            return t("Файл не розпізнано як опис спектра BES3T.", "The file is not a BES3T spectrum descriptor.")
         case .missingKey(let key):
-            return "В описі спектра немає обов'язкового параметра \(key)."
+            return t(
+                "В описі спектра немає обов'язкового параметра \(key).",
+                "The spectrum descriptor lacks the required parameter \(key)."
+            )
         case .invalidValue(let key, let value):
-            return "Некоректне значення параметра \(key): «\(value)»."
+            return t(
+                "Некоректне значення параметра \(key): «\(value)».",
+                "Invalid value of the parameter \(key): “\(value)”."
+            )
         case .unsupported(let feature):
-            return "Цей тип даних не підтримується: \(feature.message)."
+            return t(
+                "Цей тип даних не підтримується: \(feature.description(in: language)).",
+                "This kind of data is not supported: \(feature.description(in: language))."
+            )
         case .sizeMismatch(let expected, let actual):
-            return "Файл даних пошкоджений: очікувалося \(expected) \(UkrainianPlural.bytes(expected)), "
-                + "а файл має \(actual)."
+            let bytes = Plural.bytes(expected, in: language)
+            return t(
+                "Файл даних пошкоджений: очікувалося \(expected) \(bytes), а файл має \(actual).",
+                "The data file is damaged: \(expected) \(bytes) expected, but the file has \(actual)."
+            )
         case .invalidDataLength:
-            return "Файл даних пошкоджений: його розмір не відповідає формату даних."
+            return t(
+                "Файл даних пошкоджений: його розмір не відповідає формату даних.",
+                "The data file is damaged: its size does not match the data format."
+            )
         case .tooFewPoints:
-            return "Файл даних містить замало точок для побудови спектра."
+            return t(
+                "Файл даних містить замало точок для побудови спектра.",
+                "The data file has too few points to draw a spectrum."
+            )
         case .nonFiniteValues:
-            return "Файл даних не схожий на спектр: містить некоректні числа."
+            return t(
+                "Файл даних не схожий на спектр: містить некоректні числа.",
+                "The data file does not look like a spectrum: it contains invalid numbers."
+            )
         case .implausibleValues:
-            return "Файл даних не схожий на спектр: значення мають неправдоподібну величину."
+            return t(
+                "Файл даних не схожий на спектр: значення мають неправдоподібну величину.",
+                "The data file does not look like a spectrum: its values have implausible magnitudes."
+            )
         }
     }
 }
 
 extension EPRError.UnsupportedFeature {
-    var message: String {
+    func description(in language: Language) -> String {
+        let t = language.text
         switch self {
         case .twoDimensional:
-            return "двовимірний набір"
+            return t("двовимірний набір", "two-dimensional dataset")
         case .complexData:
-            return "комплексні дані"
+            return t("комплексні дані", "complex data")
         case .numberFormat(let format):
-            return "формат чисел \(format)"
+            return t("формат чисел \(format)", "number format \(format)")
         case .byteOrder(let order):
-            return "порядок байтів \(order)"
+            return t("порядок байтів \(order)", "byte order \(order)")
         case .axisType(let type):
-            return "нерівномірна вісь поля (\(type))"
+            return t("нерівномірна вісь поля (\(type))", "non-uniform field axis (\(type))")
         }
     }
 }

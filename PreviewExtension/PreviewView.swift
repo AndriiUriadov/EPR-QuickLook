@@ -5,30 +5,31 @@ import SwiftUI
 enum PreviewStyle {
     static let line = Color(nsColor: .systemBlue)
     static let lineWidth: CGFloat = 1.2
-    static let locale = Locale(identifier: "uk_UA")
     /// Columns for min-max decimation: one minimum and one maximum per point of width.
     static let chartColumns = 800
 }
 
 struct PreviewView: View {
     let state: PreviewState
+    /// The language of every text, also used for numbers on the axes.
+    let language: Language
 
     var body: some View {
         Group {
             switch state {
             case .content(.full(let spectrum)):
-                FullPreview(spectrum: spectrum)
+                FullPreview(spectrum: spectrum, language: language)
             case .content(.shapeOnly(let values)):
                 LineShapeView(values: values)
                     .padding(24)
             case .content(.parametersOnly(let parameters, let note)):
-                ParametersOnlyView(parameters: parameters, note: note)
+                ParametersOnlyView(parameters: parameters, note: note, language: language)
             case .failure(let message):
                 MessageView(message: message)
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .environment(\.locale, PreviewStyle.locale)
+        .environment(\.locale, language.locale)
     }
 }
 
@@ -36,10 +37,11 @@ struct PreviewView: View {
 
 private struct FullPreview: View {
     let spectrum: Spectrum
+    let language: Language
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
-            SpectrumChart(spectrum: spectrum)
+            SpectrumChart(spectrum: spectrum, language: language)
             ParametersTable(parameters: spectrum.parameters)
         }
         .padding(20)
@@ -54,12 +56,14 @@ private struct ChartPoint: Identifiable {
 
 private struct SpectrumChart: View {
     let spectrum: Spectrum
+    let language: Language
     private let points: [ChartPoint]
     private let fieldDomain: ClosedRange<Double>
     private let intensityDomain: ClosedRange<Double>
 
-    init(spectrum: Spectrum) {
+    init(spectrum: Spectrum, language: Language) {
         self.spectrum = spectrum
+        self.language = language
         points = Decimator.minMax(spectrum.intensity, buckets: PreviewStyle.chartColumns).map {
             ChartPoint(id: $0.index, field: spectrum.axis.value(at: $0.index), intensity: $0.value)
         }
@@ -74,14 +78,14 @@ private struct SpectrumChart: View {
         Chart {
             // The zero line marks where a first-derivative spectrum crosses the axis.
             if intensityDomain.contains(0) {
-                RuleMark(y: .value("Нуль", 0))
+                RuleMark(y: .value(language.text(uk: "Нуль", en: "Zero"), 0))
                     .lineStyle(StrokeStyle(lineWidth: 0.8))
                     .foregroundStyle(Color.secondary)
             }
             ForEach(points) { point in
                 LineMark(
                     x: .value("B", point.field),
-                    y: .value("Інтенсивність", point.intensity)
+                    y: .value(intensityName, point.intensity)
                 )
                 .interpolationMethod(.linear)
                 .lineStyle(StrokeStyle(lineWidth: PreviewStyle.lineWidth))
@@ -102,12 +106,17 @@ private struct SpectrumChart: View {
     }
 
     private var fieldLabel: String {
-        let unit = spectrum.axis.unitSymbol
+        let unit = spectrum.axis.unitSymbol(in: language)
         return unit.isEmpty ? "B" : "B, \(unit)"
     }
 
+    private var intensityName: String {
+        language.text(uk: "Інтенсивність", en: "Intensity")
+    }
+
     private var intensityLabel: String {
-        "Інтенсивність, \(spectrum.intensityUnit ?? "відн. од.")"
+        let unit = spectrum.intensityUnit ?? language.text(uk: "відн. од.", en: "arb. u.")
+        return "\(intensityName), \(unit)"
     }
 
     /// A non-empty range, whatever order or equality of the bounds.
@@ -146,10 +155,11 @@ struct LineShapeView: View {
 private struct ParametersOnlyView: View {
     let parameters: MeasurementParameters
     let note: String?
+    let language: Language
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
-            Text("Параметри вимірювання")
+            Text(verbatim: language.text(uk: "Параметри вимірювання", en: "Measurement parameters"))
                 .font(.title2.weight(.semibold))
             ParametersTable(parameters: parameters)
             if let note {

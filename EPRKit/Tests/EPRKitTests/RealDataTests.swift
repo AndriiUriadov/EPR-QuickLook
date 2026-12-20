@@ -22,7 +22,7 @@ final class RealDataTests: XCTestCase {
             let started = Date()
             let content: PreviewContent
             do {
-                content = try PreviewLoader.load(fileAt: url)
+                content = try PreviewLoader.load(fileAt: url, language: .ukrainian)
             } catch {
                 failures.append("\(relative(url, to: root)): \(error.localizedDescription)")
                 continue
@@ -37,6 +37,14 @@ final class RealDataTests: XCTestCase {
             if let date = spectrum.parameters.value(.dateTime),
                date.range(of: #"^\d{2}\.\d{2}\.\d{4} \d{2}:\d{2}:\d{2}$"#, options: .regularExpression) == nil {
                 failures.append("\(relative(url, to: root)): date not converted (\(date))")
+            }
+            if case .full(let english)? = try? PreviewLoader.load(fileAt: url, language: .english) {
+                if let date = english.parameters.value(.dateTime),
+                   date.range(of: #"^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$"#, options: .regularExpression) == nil {
+                    failures.append("\(relative(url, to: root)): English date not in ISO form (\(date))")
+                }
+            } else {
+                failures.append("\(relative(url, to: root)): not in full mode in English")
             }
             if spectrum.intensity.count != spectrum.axis.count {
                 failures.append("\(relative(url, to: root)): point count differs from the axis")

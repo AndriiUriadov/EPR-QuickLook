@@ -8,7 +8,7 @@
 			<key>UTTypeIdentifier</key>
 			<string>com.bruker.bes3t.descriptor</string>
 			<key>UTTypeDescription</key>
-			<string>Опис спектра Bruker BES3T</string>
+			<string>Bruker BES3T spectrum descriptor</string>
 			<key>UTTypeConformsTo</key>
 			<array>
 				<string>public.data</string>
@@ -25,7 +25,7 @@
 			<key>UTTypeIdentifier</key>
 			<string>com.bruker.bes3t.data</string>
 			<key>UTTypeDescription</key>
-			<string>Дані спектра Bruker BES3T</string>
+			<string>Bruker BES3T spectrum data</string>
 			<key>UTTypeConformsTo</key>
 			<array>
 				<string>public.data</string>

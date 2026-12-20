@@ -1,6 +1,6 @@
 import Foundation
 
-/// Acquisition parameters prepared for display, in Ukrainian.
+/// Acquisition parameters prepared for display in the interface language.
 ///
 /// A row is present only when its key exists in the descriptor and is not empty.
 /// A value that is not a valid number is shown as written in the file.
@@ -21,33 +21,35 @@ public struct MeasurementParameters: Equatable, Sendable {
         case sample
         case comment
 
-        public var label: String {
+        public func label(in language: Language = .preferred) -> String {
+            let t = language.text
             switch self {
-            case .title: return "Назва"
-            case .dateTime: return "Дата і час"
-            case .frequency: return "Частота НВЧ ν"
-            case .power: return "Потужність НВЧ P"
-            case .modulationAmplitude: return "Амплітуда модуляції"
-            case .modulationFrequency: return "Частота модуляції"
-            case .receiverGain: return "Підсилення приймача"
-            case .timeConstant: return "Стала часу"
-            case .conversionTime: return "Час перетворення"
-            case .scans: return "Кількість накопичень"
-            case .sweep: return "Розгортка поля"
-            case .sample: return "Зразок"
-            case .comment: return "Коментар"
+            case .title: return t("Назва", "Title")
+            case .dateTime: return t("Дата і час", "Date and time")
+            case .frequency: return t("Частота НВЧ ν", "Microwave frequency ν")
+            case .power: return t("Потужність НВЧ P", "Microwave power P")
+            case .modulationAmplitude: return t("Амплітуда модуляції", "Modulation amplitude")
+            case .modulationFrequency: return t("Частота модуляції", "Modulation frequency")
+            case .receiverGain: return t("Підсилення приймача", "Receiver gain")
+            case .timeConstant: return t("Стала часу", "Time constant")
+            case .conversionTime: return t("Час перетворення", "Conversion time")
+            case .scans: return t("Кількість накопичень", "Number of scans")
+            case .sweep: return t("Розгортка поля", "Field sweep")
+            case .sample: return t("Зразок", "Sample")
+            case .comment: return t("Коментар", "Comment")
             }
         }
     }
 
     public struct Row: Equatable, Sendable, Identifiable {
         public let field: Field
+        public let label: String
         public let value: String
-        public var label: String { field.label }
         public var id: Field { field }
 
-        public init(field: Field, value: String) {
+        public init(field: Field, value: String, language: Language = .preferred) {
             self.field = field
+            self.label = field.label(in: language)
             self.value = value
         }
     }
@@ -68,50 +70,59 @@ public struct MeasurementParameters: Equatable, Sendable {
         rows.first { $0.field == field }?.value
     }
 
-    public init(descriptor: BES3TDescriptor) {
+    public init(descriptor: BES3TDescriptor, language: Language = .preferred) {
         let fieldUnit = FieldUnit(rawValue: descriptor.string("XUNI") ?? "")
+        let t = language.text
         var values: [Field: String] = [:]
 
+        func significant(_ value: Double, _ unit: String) -> String {
+            NumberText.significant(value, maxDigits: 4, in: language) + " " + unit
+        }
+
         values[.title] = descriptor.string("TITL")
-        values[.dateTime] = Self.dateTime(date: descriptor.string("DATE"), time: descriptor.string("TIME"))
+        values[.dateTime] = Self.dateTime(
+            date: descriptor.string("DATE"),
+            time: descriptor.string("TIME"),
+            in: language
+        )
 
         values[.frequency] = Self.format(descriptor, "MWFQ") { hertz in
-            UkrainianNumber.fixed(hertz / 1e9, fractionDigits: 6) + " ГГц"
+            NumberText.fixed(hertz / 1e9, fractionDigits: 6, in: language) + " " + t("ГГц", "GHz")
         }
         values[.power] = Self.format(descriptor, "MWPW") { watts in
-            UkrainianNumber.significant(watts * 1e3, maxDigits: 4) + " мВт"
+            significant(watts * 1e3, t("мВт", "mW"))
         }
         values[.modulationAmplitude] = Self.format(descriptor, "B0MA") { tesla in
             let unit = fieldUnit ?? .millitesla
-            return UkrainianNumber.significant(tesla * unit.perTesla, maxDigits: 4) + " " + unit.symbol
+            return significant(tesla * unit.perTesla, unit.symbol(in: language))
         }
         values[.modulationFrequency] = Self.format(descriptor, "B0MF") { hertz in
-            UkrainianNumber.significant(hertz / 1e3, maxDigits: 4) + " кГц"
+            significant(hertz / 1e3, t("кГц", "kHz"))
         }
 
         values[.receiverGain] = Self.format(descriptor, "RCAG") { decibels in
-            UkrainianNumber.compact(decibels, maxFractionDigits: 1) + " дБ"
+            NumberText.compact(decibels, maxFractionDigits: 1, in: language) + " " + t("дБ", "dB")
         }
         // A zero time constant means the filter was not used, so the row is left out.
         if descriptor.double("RCTC") != 0 {
             values[.timeConstant] = Self.format(descriptor, "RCTC") { seconds in
-                UkrainianNumber.significant(seconds * 1e3, maxDigits: 4) + " мс"
+                significant(seconds * 1e3, t("мс", "ms"))
             }
         }
         values[.conversionTime] = Self.format(descriptor, "SPTP") { seconds in
-            UkrainianNumber.significant(seconds * 1e3, maxDigits: 4) + " мс"
+            significant(seconds * 1e3, t("мс", "ms"))
         }
         values[.scans] = descriptor.string("AVGS").map { text in
             Int(text).map(String.init) ?? text
         }
 
-        values[.sweep] = Self.sweep(descriptor)
+        values[.sweep] = Self.sweep(descriptor, in: language)
         values[.sample] = descriptor.string("SAMP")
         values[.comment] = descriptor.string("CMNT")
 
         self.rows = Field.allCases.compactMap { field in
             guard let value = values[field], !value.isEmpty else { return nil }
-            return Row(field: field, value: value)
+            return Row(field: field, value: value, language: language)
         }
     }
 
@@ -126,16 +137,18 @@ public struct MeasurementParameters: Equatable, Sendable {
         return render(value)
     }
 
-    /// "07/09/19" and "08:15:30" become "09.07.2019 08:15:30".
-    /// A date that cannot be read is shown as written in the file.
-    static func dateTime(date: String?, time: String?) -> String? {
-        let shownDate = date.map { ukrainianDate(fromBruker: $0) ?? $0 }
+    /// "07/09/19" and "08:15:30" become "09.07.2019 08:15:30" in Ukrainian
+    /// and "2019-07-09 08:15:30" in English. A date that cannot be read is shown as written.
+    static func dateTime(date: String?, time: String?, in language: Language) -> String? {
+        let shownDate = date.map { Self.date(fromBruker: $0, in: language) ?? $0 }
         let parts = [shownDate, time].compactMap { $0 }
         return parts.isEmpty ? nil : parts.joined(separator: " ")
     }
 
     /// Bruker writes the date as month/day/year (`MM/dd/yy`); a two-digit year means 20yy.
-    static func ukrainianDate(fromBruker text: String) -> String? {
+    /// Ukrainian shows `dd.MM.yyyy`; English shows ISO 8601 `yyyy-MM-dd`, which reads the same
+    /// everywhere, unlike the US and UK orders.
+    static func date(fromBruker text: String, in language: Language) -> String? {
         let parts = text.split(separator: "/", omittingEmptySubsequences: false)
         guard parts.count == 3,
               let month = Int(parts[0]),
@@ -150,21 +163,26 @@ public struct MeasurementParameters: Equatable, Sendable {
         components.month = month
         components.day = day
         guard components.isValidDate(in: Calendar(identifier: .gregorian)) else { return nil }
-        return String(format: "%02d.%02d.%04d", day, month, year)
+
+        switch language {
+        case .ukrainian: return String(format: "%02d.%02d.%04d", day, month, year)
+        case .english: return String(format: "%04d-%02d-%02d", year, month, day)
+        }
     }
 
-    /// "від 3000 до 3400 Гс, 2048 точок", built from `XMIN`, `XWID`, `XPTS`, `XUNI`.
-    private static func sweep(_ descriptor: BES3TDescriptor) -> String? {
+    /// "від 3000 до 3400 Гс, 2048 точок" or "from 3000 to 3400 G, 2048 points".
+    private static func sweep(_ descriptor: BES3TDescriptor, in language: Language) -> String? {
         guard let start = descriptor.double("XMIN"), let width = descriptor.double("XWID") else {
             return nil
         }
         let rawUnit = descriptor.string("XUNI") ?? ""
-        let unit = FieldUnit(rawValue: rawUnit)?.symbol ?? rawUnit
-        var text = "від \(UkrainianNumber.compact(start, maxFractionDigits: 1))"
-            + " до \(UkrainianNumber.compact(start + width, maxFractionDigits: 1))"
+        let unit = FieldUnit(rawValue: rawUnit)?.symbol(in: language) ?? rawUnit
+        let from = NumberText.compact(start, maxFractionDigits: 1, in: language)
+        let to = NumberText.compact(start + width, maxFractionDigits: 1, in: language)
+        var text = language.text(uk: "від \(from) до \(to)", en: "from \(from) to \(to)")
         if !unit.isEmpty { text += " \(unit)" }
         if let points = descriptor.int("XPTS") {
-            text += ", \(points) \(UkrainianPlural.points(points))"
+            text += ", \(points) \(Plural.points(points, in: language))"
         }
         return text
     }

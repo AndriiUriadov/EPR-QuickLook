@@ -11,6 +11,7 @@
 		E00000000000000000000051 /* EPRThumbnail.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = E00000000000000000000012 /* EPRThumbnail.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		E00000000000000000000052 /* EPRKit in Frameworks */ = {isa = PBXBuildFile; productRef = E00000000000000000000061 /* EPRKit */; };
 		E00000000000000000000053 /* EPRKit in Frameworks */ = {isa = PBXBuildFile; productRef = E00000000000000000000062 /* EPRKit */; };
+		E00000000000000000000054 /* EPRKit in Frameworks */ = {isa = PBXBuildFile; productRef = E00000000000000000000063 /* EPRKit */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -108,6 +109,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				E00000000000000000000054 /* EPRKit in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -182,6 +184,7 @@
 			);
 			name = EPRQuickLook;
 			packageProductDependencies = (
+				E00000000000000000000063 /* EPRKit */,
 			);
 			productName = EPRQuickLook;
 			productReference = E00000000000000000000010 /* EPRQuickLook.app */;
@@ -255,9 +258,10 @@
 				};
 			};
 			buildConfigurationList = E00000000000000000000080 /* Build configuration list for PBXProject "EPRQuickLook" */;
-			developmentRegion = uk;
+			developmentRegion = en;
 			hasScannedForEncodings = 0;
 			knownRegions = (
+				en,
 				uk,
 				Base,
 			);
@@ -382,7 +386,7 @@
 			buildSettings = {
 				CODE_SIGN_ENTITLEMENTS = App/EPRQuickLook.entitlements;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 2;
+				CURRENT_PROJECT_VERSION = 3;
 				ENABLE_HARDENED_RUNTIME = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = App/Info.plist;
@@ -393,7 +397,7 @@
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				MARKETING_VERSION = 1.1;
+				MARKETING_VERSION = 1.2;
 				PRODUCT_BUNDLE_IDENTIFIER = "$(BUNDLE_ID_PREFIX).EPRQuickLook";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 			};
@@ -404,7 +408,7 @@
 			buildSettings = {
 				CODE_SIGN_ENTITLEMENTS = App/EPRQuickLook.entitlements;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 2;
+				CURRENT_PROJECT_VERSION = 3;
 				ENABLE_HARDENED_RUNTIME = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = App/Info.plist;
@@ -415,7 +419,7 @@
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				MARKETING_VERSION = 1.1;
+				MARKETING_VERSION = 1.2;
 				PRODUCT_BUNDLE_IDENTIFIER = "$(BUNDLE_ID_PREFIX).EPRQuickLook";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 			};
@@ -425,18 +429,18 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				CODE_SIGN_ENTITLEMENTS = PreviewExtension/PreviewExtension.entitlements;
-				CURRENT_PROJECT_VERSION = 2;
+				CURRENT_PROJECT_VERSION = 3;
 				ENABLE_HARDENED_RUNTIME = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = PreviewExtension/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = "Перегляд спектрів ЕПР";
+				INFOPLIST_KEY_CFBundleDisplayName = "EPR Spectrum Preview";
 				INFOPLIST_KEY_NSHumanReadableCopyright = "© 2026 Andrii Uriadov";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 					"@executable_path/../../../../Frameworks",
 				);
-				MARKETING_VERSION = 1.1;
+				MARKETING_VERSION = 1.2;
 				PRODUCT_BUNDLE_IDENTIFIER = "$(BUNDLE_ID_PREFIX).EPRQuickLook.Preview";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;
@@ -447,18 +451,18 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				CODE_SIGN_ENTITLEMENTS = PreviewExtension/PreviewExtension.entitlements;
-				CURRENT_PROJECT_VERSION = 2;
+				CURRENT_PROJECT_VERSION = 3;
 				ENABLE_HARDENED_RUNTIME = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = PreviewExtension/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = "Перегляд спектрів ЕПР";
+				INFOPLIST_KEY_CFBundleDisplayName = "EPR Spectrum Preview";
 				INFOPLIST_KEY_NSHumanReadableCopyright = "© 2026 Andrii Uriadov";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 					"@executable_path/../../../../Frameworks",
 				);
-				MARKETING_VERSION = 1.1;
+				MARKETING_VERSION = 1.2;
 				PRODUCT_BUNDLE_IDENTIFIER = "$(BUNDLE_ID_PREFIX).EPRQuickLook.Preview";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;
@@ -469,18 +473,18 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				CODE_SIGN_ENTITLEMENTS = ThumbnailExtension/ThumbnailExtension.entitlements;
-				CURRENT_PROJECT_VERSION = 2;
+				CURRENT_PROJECT_VERSION = 3;
 				ENABLE_HARDENED_RUNTIME = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = ThumbnailExtension/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = "Мініатюри спектрів ЕПР";
+				INFOPLIST_KEY_CFBundleDisplayName = "EPR Spectrum Thumbnails";
 				INFOPLIST_KEY_NSHumanReadableCopyright = "© 2026 Andrii Uriadov";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 					"@executable_path/../../../../Frameworks",
 				);
-				MARKETING_VERSION = 1.1;
+				MARKETING_VERSION = 1.2;
 				PRODUCT_BUNDLE_IDENTIFIER = "$(BUNDLE_ID_PREFIX).EPRQuickLook.Thumbnail";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;
@@ -491,18 +495,18 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				CODE_SIGN_ENTITLEMENTS = ThumbnailExtension/ThumbnailExtension.entitlements;
-				CURRENT_PROJECT_VERSION = 2;
+				CURRENT_PROJECT_VERSION = 3;
 				ENABLE_HARDENED_RUNTIME = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = ThumbnailExtension/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = "Мініатюри спектрів ЕПР";
+				INFOPLIST_KEY_CFBundleDisplayName = "EPR Spectrum Thumbnails";
 				INFOPLIST_KEY_NSHumanReadableCopyright = "© 2026 Andrii Uriadov";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 					"@executable_path/../../../../Frameworks",
 				);
-				MARKETING_VERSION = 1.1;
+				MARKETING_VERSION = 1.2;
 				PRODUCT_BUNDLE_IDENTIFIER = "$(BUNDLE_ID_PREFIX).EPRQuickLook.Thumbnail";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;
@@ -563,6 +567,10 @@
 			productName = EPRKit;
 		};
 		E00000000000000000000062 /* EPRKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = EPRKit;
+		};
+		E00000000000000000000063 /* EPRKit */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = EPRKit;
 		};

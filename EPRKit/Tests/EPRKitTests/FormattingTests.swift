@@ -18,10 +18,10 @@ final class FormattingTests: XCTestCase {
     }
 
     func testUnitSymbols() {
-        XCTAssertEqual(FieldAxis(start: 0, width: 1, count: 2, unit: "G").unitSymbol, "Гс")
-        XCTAssertEqual(FieldAxis(start: 0, width: 1, count: 2, unit: "mT").unitSymbol, "мТл")
-        XCTAssertEqual(FieldAxis(start: 0, width: 1, count: 2, unit: "T").unitSymbol, "Тл")
-        XCTAssertEqual(FieldAxis(start: 0, width: 1, count: 2, unit: "Oe").unitSymbol, "Oe")
+        XCTAssertEqual(FieldAxis(start: 0, width: 1, count: 2, unit: "G").unitSymbol(in: .ukrainian), "Гс")
+        XCTAssertEqual(FieldAxis(start: 0, width: 1, count: 2, unit: "mT").unitSymbol(in: .ukrainian), "мТл")
+        XCTAssertEqual(FieldAxis(start: 0, width: 1, count: 2, unit: "T").unitSymbol(in: .ukrainian), "Тл")
+        XCTAssertEqual(FieldAxis(start: 0, width: 1, count: 2, unit: "Oe").unitSymbol(in: .ukrainian), "Oe")
     }
 
     // MARK: - Plurals
@@ -33,17 +33,17 @@ final class FormattingTests: XCTestCase {
             2048: "точок", 4096: "точок", 8192: "точки",
         ]
         for (count, form) in expected {
-            XCTAssertEqual(UkrainianPlural.points(count), form, "\(count)")
+            XCTAssertEqual(Plural.points(count, in: .ukrainian), form, "\(count)")
         }
     }
 
     func testSizeMismatchMessage() {
         XCTAssertEqual(
-            EPRError.sizeMismatch(expected: 16384, actual: 12000).message,
+            EPRError.sizeMismatch(expected: 16384, actual: 12000).message(in: .ukrainian),
             "Файл даних пошкоджений: очікувалося 16384 байти, а файл має 12000."
         )
-        XCTAssertEqual(UkrainianPlural.bytes(32768), "байтів")
-        XCTAssertEqual(UkrainianPlural.bytes(8191), "байт")
+        XCTAssertEqual(Plural.bytes(32768, in: .ukrainian), "байтів")
+        XCTAssertEqual(Plural.bytes(8191, in: .ukrainian), "байт")
     }
 
     func testEveryErrorHasAMessage() {
@@ -56,11 +56,15 @@ final class FormattingTests: XCTestCase {
             .invalidDataLength(3), .tooFewPoints(1), .nonFiniteValues, .implausibleValues,
         ]
         for error in errors {
-            XCTAssertFalse(error.message.isEmpty)
-            XCTAssertEqual(error.localizedDescription, error.message)
+            let ukrainian = error.message(in: .ukrainian)
+            let english = error.message(in: .english)
+            XCTAssertFalse(ukrainian.isEmpty)
+            XCTAssertFalse(english.isEmpty)
+            XCTAssertNotEqual(ukrainian, english, "\(error)")
+            XCTAssertEqual(error.localizedDescription, error.message())
         }
         XCTAssertEqual(
-            EPRError.unsupported(.twoDimensional).message,
+            EPRError.unsupported(.twoDimensional).message(in: .ukrainian),
             "Цей тип даних не підтримується: двовимірний набір."
         )
     }
@@ -69,13 +73,13 @@ final class FormattingTests: XCTestCase {
 
     private func parameters(_ overrides: [String: String?] = [:]) throws -> [String: String] {
         let descriptor = try BES3TDescriptor(text: Fixture.descriptorText(replacing: overrides))
-        let rows = MeasurementParameters(descriptor: descriptor).rows
+        let rows = MeasurementParameters(descriptor: descriptor, language: .ukrainian).rows
         return Dictionary(uniqueKeysWithValues: rows.map { ($0.label, $0.value) })
     }
 
     func testParameterRowsAndOrder() throws {
         let descriptor = try BES3TDescriptor(text: Fixture.descriptorText())
-        let rows = MeasurementParameters(descriptor: descriptor).rows
+        let rows = MeasurementParameters(descriptor: descriptor, language: .ukrainian).rows
         XCTAssertEqual(rows.map(\.label), [
             "Назва", "Дата і час", "Частота НВЧ ν", "Потужність НВЧ P",
             "Амплітуда модуляції", "Частота модуляції", "Підсилення приймача",
@@ -89,7 +93,7 @@ final class FormattingTests: XCTestCase {
 
     func testRowsForFieldsKeepTheRequestedOrder() throws {
         let descriptor = try BES3TDescriptor(text: Fixture.descriptorText())
-        let parameters = MeasurementParameters(descriptor: descriptor)
+        let parameters = MeasurementParameters(descriptor: descriptor, language: .ukrainian)
         let picked = parameters.rows([.scans, .sample, .frequency, .dateTime])
         XCTAssertEqual(picked.map(\.field), [.scans, .frequency, .dateTime])
         XCTAssertEqual(parameters.value(.receiverGain), "30 дБ")
@@ -99,24 +103,24 @@ final class FormattingTests: XCTestCase {
     // MARK: - Date
 
     func testBrukerDateIsMonthDayYear() {
-        XCTAssertEqual(MeasurementParameters.ukrainianDate(fromBruker: "07/09/19"), "09.07.2019")
-        XCTAssertEqual(MeasurementParameters.ukrainianDate(fromBruker: "03/27/21"), "27.03.2021")
-        XCTAssertEqual(MeasurementParameters.ukrainianDate(fromBruker: "12/31/2025"), "31.12.2025")
-        XCTAssertEqual(MeasurementParameters.ukrainianDate(fromBruker: "02/29/24"), "29.02.2024")
+        XCTAssertEqual(MeasurementParameters.date(fromBruker: "07/09/19", in: .ukrainian), "09.07.2019")
+        XCTAssertEqual(MeasurementParameters.date(fromBruker: "03/27/21", in: .ukrainian), "27.03.2021")
+        XCTAssertEqual(MeasurementParameters.date(fromBruker: "12/31/2025", in: .ukrainian), "31.12.2025")
+        XCTAssertEqual(MeasurementParameters.date(fromBruker: "02/29/24", in: .ukrainian), "29.02.2024")
     }
 
     func testUnreadableDatesAreRejected() {
         for text in ["27/03/21", "02/30/25", "13/01/25", "1/2", "aa/bb/cc", "01/02/123", "", "01//25"] {
-            XCTAssertNil(MeasurementParameters.ukrainianDate(fromBruker: text), text)
+            XCTAssertNil(MeasurementParameters.date(fromBruker: text, in: .ukrainian), text)
         }
     }
 
     func testDateTimeRow() throws {
-        XCTAssertEqual(MeasurementParameters.dateTime(date: "07/09/19", time: "08:15:30"), "09.07.2019 08:15:30")
-        XCTAssertEqual(MeasurementParameters.dateTime(date: "07/09/19", time: nil), "09.07.2019")
-        XCTAssertEqual(MeasurementParameters.dateTime(date: nil, time: "08:15:30"), "08:15:30")
-        XCTAssertEqual(MeasurementParameters.dateTime(date: "yesterday", time: "08:15:30"), "yesterday 08:15:30")
-        XCTAssertNil(MeasurementParameters.dateTime(date: nil, time: nil))
+        XCTAssertEqual(MeasurementParameters.dateTime(date: "07/09/19", time: "08:15:30", in: .ukrainian), "09.07.2019 08:15:30")
+        XCTAssertEqual(MeasurementParameters.dateTime(date: "07/09/19", time: nil, in: .ukrainian), "09.07.2019")
+        XCTAssertEqual(MeasurementParameters.dateTime(date: nil, time: "08:15:30", in: .ukrainian), "08:15:30")
+        XCTAssertEqual(MeasurementParameters.dateTime(date: "yesterday", time: "08:15:30", in: .ukrainian), "yesterday 08:15:30")
+        XCTAssertNil(MeasurementParameters.dateTime(date: nil, time: nil, in: .ukrainian))
     }
 
     // MARK: - Receiver

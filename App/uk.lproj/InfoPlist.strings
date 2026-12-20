@@ -1,0 +1,6 @@
+/* Name of the app. */
+"CFBundleDisplayName" = "EPR QuickLook";
+
+/* File type names shown by Finder; the keys are the UTTypeDescription values in Info.plist. */
+"Bruker BES3T spectrum descriptor" = "Опис спектра Bruker BES3T";
+"Bruker BES3T spectrum data" = "Дані спектра Bruker BES3T";

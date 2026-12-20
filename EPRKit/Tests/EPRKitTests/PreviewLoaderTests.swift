@@ -108,7 +108,7 @@ final class PreviewLoaderTests: XCTestCase {
         guard case .parametersOnly(_, let note) = try PreviewLoader.load(fileAt: pair.dsc) else {
             return XCTFail("expected parameters only")
         }
-        XCTAssertEqual(note, EPRError.sizeMismatch(expected: 64, actual: 40).message)
+        XCTAssertEqual(note, EPRError.sizeMismatch(expected: 64, actual: 40).message())
     }
 
     func testDescriptorOfUnsupportedDatasetExplainsWhy() throws {
@@ -116,7 +116,7 @@ final class PreviewLoaderTests: XCTestCase {
         guard case .parametersOnly(_, let note) = try PreviewLoader.load(fileAt: pair.dsc) else {
             return XCTFail("expected parameters only")
         }
-        XCTAssertEqual(note, EPRError.unsupported(.twoDimensional).message)
+        XCTAssertEqual(note, EPRError.unsupported(.twoDimensional).message())
     }
 
     // MARK: - Edge cases

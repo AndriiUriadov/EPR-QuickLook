@@ -1,50 +1,84 @@
+import EPRKit
 import SwiftUI
 
-/// Short user guide shown by the container app.
+/// Short user guide shown by the container app, in the interface language.
 struct HelpView: View {
+    private let language = Language.preferred
+
     private var version: String {
         Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? ""
     }
 
     var body: some View {
+        let t = language.text
         VStack(alignment: .leading, spacing: 18) {
             HStack(alignment: .firstTextBaseline) {
-                Text("EPR QuickLook")
+                Text(verbatim: "EPR QuickLook")
                     .font(.largeTitle.weight(.semibold))
-                Text("версія \(version)")
+                Text(verbatim: t("версія \(version)", "version \(version)"))
                     .foregroundStyle(.secondary)
             }
-            Text("Швидкий перегляд спектрів ЕПР у Finder.")
+            Text(verbatim: t("Швидкий перегляд спектрів ЕПР у Finder.", "Quick preview of EPR spectra in Finder."))
                 .font(.title3)
 
             section(
-                "Як користуватися",
-                "Виділіть у Finder файл спектра .DTA або .DSC і натисніть пробіл. "
-                    + "Стрілками вгору і вниз переходьте до інших файлів. "
-                    + "У режимі «Значки» Finder показує мініатюри спектрів."
+                t("Як користуватися", "How to use"),
+                t(
+                    "Виділіть у Finder файл спектра .DTA або .DSC і натисніть пробіл. "
+                        + "Стрілками вгору і вниз переходьте до інших файлів. "
+                        + "У режимі «Значки» Finder показує мініатюри спектрів.",
+                    "Select a .DTA or .DSC spectrum file in Finder and press Space. "
+                        + "Use the up and down arrow keys to move to other files. "
+                        + "In the Icons view, Finder shows spectrum thumbnails."
+                )
             )
             section(
-                "Що показується",
-                "Файл .DTA: графік спектра з віссю поля і параметри вимірювання. "
-                    + "Файл .DSC: ті самі параметри і графік. "
-                    + "Якщо другий файл пари прочитати не вдалося, .DTA показує лише форму лінії, "
-                    + "а .DSC лише таблицю параметрів."
+                t("Що показується", "What is shown"),
+                t(
+                    "Файл .DTA: графік спектра з віссю поля і параметри вимірювання. "
+                        + "Файл .DSC: ті самі параметри і графік. "
+                        + "Якщо другий файл пари прочитати не вдалося, .DTA показує лише форму лінії, "
+                        + "а .DSC лише таблицю параметрів.",
+                    "A .DTA file: the spectrum plot with the field axis and the acquisition parameters. "
+                        + "A .DSC file: the same parameters and plot. "
+                        + "If the other file of the pair cannot be read, a .DTA shows only the line shape "
+                        + "and a .DSC only the parameter table."
+                )
             )
             section(
-                "Підтримувані файли",
-                "Bruker BES3T (Xenon): одновимірні спектри з дійсними даними, "
-                    + "пара файлів з однаковою назвою в одній папці."
+                t("Підтримувані файли", "Supported files"),
+                t(
+                    "Bruker BES3T (Xenon): одновимірні спектри з дійсними даними, "
+                        + "пара файлів з однаковою назвою в одній папці.",
+                    "Bruker BES3T (Xenon): one-dimensional spectra with real-valued data, "
+                        + "a pair of files with the same name in one folder."
+                )
             )
             section(
-                "Якщо перегляд не з’являється",
-                "Перевірте в Системних параметрах, у розділі розширень Quick Look, "
-                    + "що розширення EPR QuickLook увімкнені. "
-                    + "Потім виконайте в Терміналі команду qlmanage -r і перезапустіть Finder."
+                t("Мова", "Language"),
+                t(
+                    "Українська, якщо в списку мов системи вона стоїть вище за англійську; інакше англійська.",
+                    "Ukrainian if it comes before English in the system language list; otherwise English."
+                )
+            )
+            section(
+                t("Якщо перегляд не з’являється", "If the preview does not appear"),
+                t(
+                    "Перевірте в Системних параметрах, у розділі розширень Quick Look, "
+                        + "що розширення EPR QuickLook увімкнені. "
+                        + "Потім виконайте в Терміналі команду qlmanage -r і перезапустіть Finder.",
+                    "In System Settings, check in the Quick Look extensions list "
+                        + "that the EPR QuickLook extensions are turned on. "
+                        + "Then run qlmanage -r in Terminal and relaunch Finder."
+                )
             )
 
-            Text("Цей застосунок достатньо запустити один раз після встановлення; далі його можна закрити.")
-                .font(.callout)
-                .foregroundStyle(.secondary)
+            Text(verbatim: t(
+                "Цей застосунок достатньо запустити один раз після встановлення; далі його можна закрити.",
+                "It is enough to open this app once after installation; you can close it afterwards."
+            ))
+            .font(.callout)
+            .foregroundStyle(.secondary)
         }
         .padding(28)
         .frame(width: 520, alignment: .leading)
@@ -53,8 +87,8 @@ struct HelpView: View {
 
     private func section(_ title: String, _ text: String) -> some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text(title).font(.headline)
-            Text(text).fixedSize(horizontal: false, vertical: true)
+            Text(verbatim: title).font(.headline)
+            Text(verbatim: text).fixedSize(horizontal: false, vertical: true)
         }
     }
 }

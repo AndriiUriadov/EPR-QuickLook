@@ -60,8 +60,10 @@ public enum PreviewContent: Equatable, Sendable {
 public enum PreviewLoader {
     public typealias FileReader = (URL) throws -> Data
 
+    /// Texts in the result (parameters, notes) are in `language`.
     public static func load(
         fileAt url: URL,
+        language: Language = .preferred,
         readFile: FileReader = { try Data(contentsOf: $0) }
     ) throws -> PreviewContent {
         guard let kind = BES3TFileKind(url: url) else {
@@ -77,14 +79,14 @@ public enum PreviewLoader {
 
         switch kind {
         case .data:
-            return try loadData(contents, descriptorData: companion)
+            return try loadData(contents, descriptorData: companion, language: language)
         case .descriptor:
-            return try loadDescriptor(contents, dataFile: companion)
+            return try loadDescriptor(contents, dataFile: companion, language: language)
         }
     }
 
     /// Previewing a `.DTA`.
-    private static func loadData(_ data: Data, descriptorData: Data?) throws -> PreviewContent {
+    private static func loadData(_ data: Data, descriptorData: Data?, language: Language) throws -> PreviewContent {
         guard let descriptorData, let descriptor = try? BES3TDescriptor(data: descriptorData) else {
             return .shapeOnly(try BES3TDataReader.readAssumingDefaultFormat(data))
         }
@@ -93,15 +95,15 @@ public enum PreviewLoader {
         return .full(Spectrum(
             intensity: intensity,
             axis: layout.axis,
-            parameters: MeasurementParameters(descriptor: descriptor),
+            parameters: MeasurementParameters(descriptor: descriptor, language: language),
             intensityUnit: descriptor.string("IRUNI")
         ))
     }
 
     /// Previewing a `.DSC`.
-    private static func loadDescriptor(_ text: Data, dataFile: Data?) throws -> PreviewContent {
+    private static func loadDescriptor(_ text: Data, dataFile: Data?, language: Language) throws -> PreviewContent {
         let descriptor = try BES3TDescriptor(data: text)
-        let parameters = MeasurementParameters(descriptor: descriptor)
+        let parameters = MeasurementParameters(descriptor: descriptor, language: language)
         guard let dataFile else {
             return .parametersOnly(parameters, note: nil)
         }
@@ -115,7 +117,7 @@ public enum PreviewLoader {
                 intensityUnit: descriptor.string("IRUNI")
             ))
         } catch let error as EPRError {
-            return .parametersOnly(parameters, note: error.message)
+            return .parametersOnly(parameters, note: error.message(in: language))
         }
     }
 

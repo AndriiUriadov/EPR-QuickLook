@@ -19,7 +19,8 @@ final class PreviewViewController: NSViewController, @preconcurrency QLPreviewin
     }
 
     func preparePreviewOfFile(at url: URL, completionHandler handler: @escaping (Error?) -> Void) {
-        let host = NSHostingView(rootView: PreviewView(state: PreviewState(url: url)))
+        let language = Language.preferred
+        let host = NSHostingView(rootView: PreviewView(state: PreviewState(url: url, language: language), language: language))
         host.frame = view.bounds
         host.autoresizingMask = [.width, .height]
         view.subviews.forEach { $0.removeFromSuperview() }
@@ -35,13 +36,13 @@ enum PreviewState {
     case content(PreviewContent)
     case failure(String)
 
-    init(url: URL) {
+    init(url: URL, language: Language) {
         do {
-            self = .content(try PreviewLoader.load(fileAt: url))
+            self = .content(try PreviewLoader.load(fileAt: url, language: language))
         } catch let error as EPRError {
-            self = .failure(error.message)
+            self = .failure(error.message(in: language))
         } catch {
-            self = .failure(EPRError.unreadableFile.message)
+            self = .failure(EPRError.unreadableFile.message(in: language))
         }
     }
 }

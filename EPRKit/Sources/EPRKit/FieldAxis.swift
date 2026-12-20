@@ -29,8 +29,10 @@ public struct FieldAxis: Equatable, Sendable {
 
     public var values: [Double] { (0..<max(count, 0)).map(value(at:)) }
 
-    /// Unit symbol for the user interface (`G` → `Гс`).
-    public var unitSymbol: String { FieldUnit(rawValue: unit)?.symbol ?? unit }
+    /// Unit symbol for the user interface (`G` is `Гс` in Ukrainian); unknown units as in the file.
+    public func unitSymbol(in language: Language = .preferred) -> String {
+        FieldUnit(rawValue: unit)?.symbol(in: language) ?? unit
+    }
 }
 
 /// Field units known to the interface.
@@ -39,11 +41,11 @@ enum FieldUnit: String {
     case millitesla = "mT"
     case tesla = "T"
 
-    var symbol: String {
+    func symbol(in language: Language) -> String {
         switch self {
-        case .gauss: return "Гс"
-        case .millitesla: return "мТл"
-        case .tesla: return "Тл"
+        case .gauss: return language.text(uk: "Гс", en: "G")
+        case .millitesla: return language.text(uk: "мТл", en: "mT")
+        case .tesla: return language.text(uk: "Тл", en: "T")
         }
     }
 

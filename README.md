@@ -10,7 +10,8 @@ Select a spectrum file in Finder and press Space to see the spectrum and the mai
 - If the other file of the pair cannot be read, a `.DTA` shows the line shape alone and a `.DSC` shows the parameters alone.
 - Finder thumbnails for spectrum files.
 - Clear error messages for damaged or unsupported files.
-- Ukrainian user interface; light and dark appearance.
+- Ukrainian and English user interface: Ukrainian when it comes before English in the system language list, English otherwise. Numbers and dates follow the interface language (English dates in ISO 8601 form).
+- Light and dark appearance.
 
 Supported data: one-dimensional, real-valued BES3T datasets with a linear field axis (64-bit floats, big-endian), as written by Bruker Xenon.
 

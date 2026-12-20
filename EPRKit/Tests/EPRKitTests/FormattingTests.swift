@@ -53,7 +53,7 @@ final class FormattingTests: XCTestCase {
             .unsupported(.twoDimensional), .unsupported(.complexData("CPLX")),
             .unsupported(.numberFormat("F")), .unsupported(.byteOrder("LIT")),
             .unsupported(.axisType("IGD")), .sizeMismatch(expected: 8, actual: 4),
-            .invalidDataLength(3), .tooFewPoints(1), .nonFiniteValues,
+            .invalidDataLength(3), .tooFewPoints(1), .nonFiniteValues, .implausibleValues,
         ]
         for error in errors {
             XCTAssertFalse(error.message.isEmpty)

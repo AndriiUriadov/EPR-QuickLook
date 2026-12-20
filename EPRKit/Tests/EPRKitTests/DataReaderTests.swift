@@ -10,9 +10,34 @@ final class DataReaderTests: XCTestCase {
         XCTAssertEqual(read, values)
     }
 
-    func testReadsExtremeButFiniteValues() throws {
-        let values = [-Double.greatestFiniteMagnitude, -1e-300, 0, 1e-300, Double.greatestFiniteMagnitude]
+    func testAcceptsValuesUpToThePlausibleLimit() throws {
+        let values = [-1e20, -1e-300, 0, 1e-300, 1e20]
         XCTAssertEqual(try BES3TDataReader.readAssumingDefaultFormat(Fixture.dataBytes(values)), values)
+    }
+
+    func testRejectsImplausibleMagnitudes() {
+        for huge in [1e21, -1e21, Double.greatestFiniteMagnitude] {
+            let data = Fixture.dataBytes([0, 1, huge, 1, 0])
+            XCTAssertThrowsError(try BES3TDataReader.readAssumingDefaultFormat(data)) { error in
+                XCTAssertEqual(error as? EPRError, .implausibleValues)
+            }
+            XCTAssertThrowsError(try BES3TDataReader.read(data, layout: DataLayout(axis: axis))) { error in
+                XCTAssertEqual(error as? EPRError, .implausibleValues)
+            }
+        }
+    }
+
+    func testRandomBytesAreNotTakenForASpectrum() {
+        var state: UInt64 = 0x9E37_79B9_7F4A_7C15
+        for length in stride(from: 64, through: 8192, by: 64) {
+            var bytes = [UInt8]()
+            bytes.reserveCapacity(length)
+            for _ in 0..<length {
+                state = state &* 6364136223846793005 &+ 1442695040888963407
+                bytes.append(UInt8(truncatingIfNeeded: state >> 56))
+            }
+            XCTAssertThrowsError(try BES3TDataReader.readAssumingDefaultFormat(Data(bytes)), "\(length) bytes")
+        }
     }
 
     func testSizeMismatchWithLayout() {

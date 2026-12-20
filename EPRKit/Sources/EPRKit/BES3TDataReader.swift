@@ -23,18 +23,30 @@ public enum BES3TDataReader {
         return try decode(data, count: count)
     }
 
+    /// Largest magnitude accepted as an intensity.
+    ///
+    /// Random bytes read as 64-bit floats almost always contain values far beyond this,
+    /// while recorded spectra stay many orders of magnitude below it.
+    static let maxPlausibleMagnitude = 1e20
+
     private static func decode(_ data: Data, count: Int) throws -> [Double] {
         var values = [Double](repeating: 0, count: count)
         var allFinite = true
+        var largest = 0.0
         data.withUnsafeBytes { raw in
             for index in 0..<count {
                 let bits = raw.loadUnaligned(fromByteOffset: index * DataLayout.bytesPerPoint, as: UInt64.self)
                 let value = Double(bitPattern: UInt64(bigEndian: bits))
-                if !value.isFinite { allFinite = false }
+                if value.isFinite {
+                    largest = max(largest, abs(value))
+                } else {
+                    allFinite = false
+                }
                 values[index] = value
             }
         }
         guard allFinite else { throw EPRError.nonFiniteValues }
+        guard largest <= maxPlausibleMagnitude else { throw EPRError.implausibleValues }
         return values
     }
 }

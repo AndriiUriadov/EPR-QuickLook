@@ -26,6 +26,8 @@ public enum EPRError: Error, Equatable, Sendable {
     case tooFewPoints(Int)
     /// The data contain NaN or infinite values.
     case nonFiniteValues
+    /// The data contain magnitudes no spectrum has: most likely not BES3T data.
+    case implausibleValues
 
     public enum UnsupportedFeature: Equatable, Sendable {
         case twoDimensional
@@ -67,6 +69,8 @@ extension EPRError: LocalizedError {
             return "Файл даних містить замало точок для побудови спектра."
         case .nonFiniteValues:
             return "Файл даних не схожий на спектр: містить некоректні числа."
+        case .implausibleValues:
+            return "Файл даних не схожий на спектр: значення мають неправдоподібну величину."
         }
     }
 }

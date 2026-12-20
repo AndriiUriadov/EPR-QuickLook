@@ -37,7 +37,14 @@ final class RealDataTests: XCTestCase {
             if spectrum.intensity.count != spectrum.axis.count {
                 failures.append("\(relative(url, to: root)): point count differs from the axis")
             }
-            if BES3TFileKind(url: url) == .data { pairs += 1 }
+            if BES3TFileKind(url: url) == .data {
+                pairs += 1
+                // Without its descriptor the file must give the same line shape (FR-4).
+                let alone = try? BES3TDataReader.readAssumingDefaultFormat(Data(contentsOf: url))
+                if alone != spectrum.intensity {
+                    failures.append("\(relative(url, to: root)): differs when read without the descriptor")
+                }
+            }
         }
 
         print("EPR_SPECTRA_DIR: \(files.count) files, \(pairs) pairs, slowest load \(Int(slowest.seconds * 1000)) ms (\(slowest.name))")

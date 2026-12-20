@@ -29,11 +29,19 @@ public struct Spectrum: Equatable, Sendable {
     public let intensity: [Double]
     public let axis: FieldAxis
     public let parameters: MeasurementParameters
+    /// `IRUNI` from the descriptor, or `nil` when it is empty.
+    public let intensityUnit: String?
 
-    public init(intensity: [Double], axis: FieldAxis, parameters: MeasurementParameters) {
+    public init(
+        intensity: [Double],
+        axis: FieldAxis,
+        parameters: MeasurementParameters,
+        intensityUnit: String? = nil
+    ) {
         self.intensity = intensity
         self.axis = axis
         self.parameters = parameters
+        self.intensityUnit = intensityUnit
     }
 }
 
@@ -85,7 +93,8 @@ public enum PreviewLoader {
         return .full(Spectrum(
             intensity: intensity,
             axis: layout.axis,
-            parameters: MeasurementParameters(descriptor: descriptor)
+            parameters: MeasurementParameters(descriptor: descriptor),
+            intensityUnit: descriptor.string("IRUNI")
         ))
     }
 
@@ -99,7 +108,12 @@ public enum PreviewLoader {
         do {
             let layout = try descriptor.dataLayout()
             let intensity = try BES3TDataReader.read(dataFile, layout: layout)
-            return .full(Spectrum(intensity: intensity, axis: layout.axis, parameters: parameters))
+            return .full(Spectrum(
+                intensity: intensity,
+                axis: layout.axis,
+                parameters: parameters,
+                intensityUnit: descriptor.string("IRUNI")
+            ))
         } catch let error as EPRError {
             return .parametersOnly(parameters, note: error.message)
         }
